@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"goapi/db"
 	"goapi/gemini"
+	"goapi/notify"
 	"log"
 	"os"
 	"path/filepath"
@@ -127,12 +128,12 @@ func (p *WorkerPool) ReloadPool() {
 			workerTier = "subscription"
 		}
 		worker := &AccountWorker{
-			ID:          accID,
-			CookiePath:  cFile,
-			Client:      client,
-			Tier:        workerTier,
-			Status:      "active",
-			LastUsed:    time.Now(),
+			ID:         accID,
+			CookiePath: cFile,
+			Client:     client,
+			Tier:       workerTier,
+			Status:     "active",
+			LastUsed:   time.Now(),
 		}
 		updatedWorkers = append(updatedWorkers, worker)
 		_ = db.RecordAccountUsage(accID, cFile, "active", client.AccountTier)
@@ -421,6 +422,13 @@ func (p *WorkerPool) ReleaseWorker(worker *AccountWorker, err error) {
 
 	if err == nil {
 		atomic.AddInt64(&worker.TotalServed, 1)
+		// A success after a cooldown/recovering window is the recovery event:
+		// without this, an operator only ever sees the outage, never the all-clear.
+		if worker.Status == "cooldown" || worker.Status == "recovering" {
+			notify.SendKeyed("recovered:"+worker.ID, notify.Info,
+				"Worker recovered",
+				fmt.Sprintf("worker=%s tier=%s served=%d errors=%d", worker.ID, worker.Tier, worker.TotalServed, worker.TotalErrors))
+		}
 		worker.Status = "active"
 		_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "active", worker.Tier)
 		return
@@ -444,16 +452,29 @@ func (p *WorkerPool) ReleaseWorker(worker *AccountWorker, err error) {
 		worker.Status = "cooldown"
 		worker.CooldownUntil = time.Now().Add(60 * time.Second)
 		log.Printf("⏳ [WorkerPool] Worker [%s] (Tier: %s) rate limited (429/quota). In cooldown for 60s.", worker.ID, worker.Tier)
+		// Keyed per worker+tier so a 429 storm produces one alert per cooldown window.
+		notify.SendKeyed("rate_limit:"+worker.ID, notify.Warn,
+			"Worker rate limited",
+			fmt.Sprintf("worker=%s tier=%s served=%d errors=%d cooldown=60s", worker.ID, worker.Tier, worker.TotalServed, worker.TotalErrors))
 		_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "rate_limited", worker.Tier)
 	} else if isAuthOrExpiry {
 		worker.Status = "recovering"
 		worker.CooldownUntil = time.Now().Add(15 * time.Second)
 		log.Printf("🚨 [WorkerPool] Worker [%s] auth/session issue detected. Triggering cookie sync...", worker.ID)
+		notify.SendKeyed("auth:"+worker.ID, notify.Critical,
+			"Worker auth/session expired",
+			fmt.Sprintf("worker=%s tier=%s cookie=%s action=cookie_sync errors=%d", worker.ID, worker.Tier, worker.CookiePath, worker.TotalErrors))
 		gemini.BroadcastCookieRefresh()
-		_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "error", worker.Tier)
 	} else {
-		_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "error", worker.Tier)
+		// A worker that keeps failing without matching a known signature is still
+		// worth surfacing, but at a lower severity and deduped the same way.
+		if worker.TotalErrors > 0 && worker.TotalServed == 0 {
+			notify.SendKeyed("error:"+worker.ID, notify.Warn,
+				"Worker failing without success",
+				fmt.Sprintf("worker=%s tier=%s errors=%d served=0", worker.ID, worker.Tier, worker.TotalErrors))
+		}
 	}
+	_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "error", worker.Tier)
 }
 
 // ExecuteQueued dispatches a request through the worker pool with automatic retry on alternative workers
@@ -461,6 +482,13 @@ func (p *WorkerPool) ExecuteQueued(ctx context.Context, affinityKey string, op f
 	return p.ExecuteQueuedWithTier(ctx, affinityKey, "", func(w *AccountWorker) (*gemini.GeminiResponse, error) {
 		return op(w.Client)
 	})
+}
+
+// Count returns the number of registered workers.
+func (p *WorkerPool) Count() int {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return len(p.workers)
 }
 
 // ExecuteQueuedWithTier handles request execution with specific tier requirement
@@ -649,9 +677,9 @@ func (p *WorkerPool) DiscoverModelsFromWorkers() (map[string]any, error) {
 	}
 
 	return map[string]any{
-		"workers_checked":  len(workersList),
+		"workers_checked": len(workersList),
 		"models_found":    discoveredCount,
-		"workers":          workerResults,
+		"workers":         workerResults,
 		"active_registry": gemini.GetModelRegistry().GetAll(),
 	}, nil
 }

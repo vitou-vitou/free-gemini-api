@@ -25,6 +25,7 @@ package gemini
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -34,6 +35,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"goapi/notify"
 )
 
 // ChromeManageURL is the refresh service. Empty disables the webhook and leaves
@@ -138,6 +141,19 @@ func InspectPerAccountCookieHealth() []AccountCookieHealth {
 		default:
 			rec.Status = "healthy"
 			rec.MinTTLFormatted = formatTTL(minRemaining)
+		}
+
+		// Cookie TTL is the one failure mode the pool cannot detect by itself:
+		// requests simply start returning auth errors. Alert before that happens.
+		switch rec.Status {
+		case "expired":
+			notify.SendKeyed("cookie_expired:"+accountID, notify.Critical,
+				"Cookie expired",
+				fmt.Sprintf("account=%s profile=%d ttl=%s action=re-auth required", accountID, rec.ProfileID, rec.MinTTLFormatted))
+		case "expiring_soon":
+			notify.SendKeyed("cookie_expiring:"+accountID, notify.Warn,
+				"Cookie expiring soon",
+				fmt.Sprintf("account=%s profile=%d ttl=%s action=re-auth before expiry", accountID, rec.ProfileID, rec.MinTTLFormatted))
 		}
 		out = append(out, rec)
 	}

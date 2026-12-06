@@ -5,6 +5,7 @@ import (
 	"goapi/api"
 	"goapi/db"
 	"goapi/gemini"
+	"goapi/notify"
 	"log"
 	"os"
 	"os/signal"
@@ -96,6 +97,12 @@ func main() {
 	api.StartWebSocketBridge()
 	gemini.StartCookieWatchdog()
 	api.InitWorkerPool()
+
+	// Operational alerting. Started after the pool so the startup message can
+	// report a real worker count; a missing token simply leaves alerts off.
+	notify.Start()
+	notify.Send(notify.Info, "Service started",
+		fmt.Sprintf("free-gemini-api listening with %d workers", api.GetWorkerPool().Count()))
 
 	// Initialize Fiber web application
 	app := fiber.New(fiber.Config{
