@@ -34,6 +34,11 @@ func RegisterRoutes(app *fiber.App) {
 		return c.JSON(GetWorkerPool().GetStats())
 	})
 
+	// On-demand Telegram delivery check. Like every other route here this is
+	// unauthenticated, and it causes an outbound message, so disable or guard it
+	// before exposing this server publicly.
+	app.Post("/admin/notify/test", HandleNotifyTest)
+
 	// Direct HTTP Cookie Sync endpoint (dual resilience fallback for Chrome Extension)
 	app.Post("/api/sync-cookies", func(c fiber.Ctx) error {
 		type SyncPayload struct {
