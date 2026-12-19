@@ -136,6 +136,19 @@ func DiscoverModelsFromHTML(htmlContent string) []ModelConfig {
 			end := min(len(htmlContent), idx+100)
 			contextSnippet := strings.ToLower(htmlContent[start:end])
 
+			if strings.Contains(contextSnippet, "helium") || strings.Contains(contextSnippet, "hellium") {
+				seen[hash] = true
+				discovered = append(discovered, ModelConfig{
+					ID:             "gemini-helium",
+					DisplayName:    "Google Gemini Helium",
+					ModeID:         hash,
+					HeaderTemplate: `[1,null,null,null,"%s",null,null,0,[4],null,null,2]`,
+					MinTier:        "free",
+					Aliases:        []string{"helium", "hellium", "gemini-helium"},
+					Source:         "discovered",
+				})
+				continue
+			}
 			if strings.Contains(contextSnippet, "model") ||
 				strings.Contains(contextSnippet, "bard") ||
 				strings.Contains(contextSnippet, "gemini") ||

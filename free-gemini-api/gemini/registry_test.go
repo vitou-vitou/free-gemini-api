@@ -69,6 +69,19 @@ func TestModelRegistryResolve(t *testing.T) {
 	}
 }
 
+func TestHeliumResolves(t *testing.T) {
+	reg := GetModelRegistry()
+	for _, name := range []string{"helium", "hellium", "gemini-helium"} {
+		m := reg.Resolve(name)
+		if m == nil {
+			t.Fatalf("Resolve(%q) returned nil", name)
+		}
+		if m.ID != "gemini-helium" {
+			t.Errorf("Resolve(%q) ID = %q, want gemini-helium", name, m.ID)
+		}
+	}
+}
+
 func TestModelRegistryCustomRegister(t *testing.T) {
 	reg := GetModelRegistry()
 

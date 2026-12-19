@@ -124,7 +124,7 @@ func HandleHelp(c fiber.Ctx) error {
 			"ws_port":        9226,
 			"endpoints": []fiber.Map{
 				{"method": "POST", "path": "/v1/chat/completions", "description": "OpenAI-compatible chat & streaming completions with tool calling (Default: gemini-4-hydrogen)"},
-				{"method": "GET", "path": "/v1/models", "description": "List supported models (gemini-4-hydrogen [Default], gemini-4-neon [Pro], gemini-auto, gemini-4-argon)"},
+				{"method": "GET", "path": "/v1/models", "description": "List supported models (gemini-4-hydrogen [Default], gemini-helium, gemini-4-neon [Pro], gemini-auto, gemini-4-argon)"},
 				{"method": "GET", "path": "/v1/workers", "description": "Live worker pool status, active accounts & concurrency"},
 				{"method": "POST", "path": "/chat", "description": "Unified multimodal chat (Text, Images, MP4 screen recordings)"},
 				{"method": "POST", "path": "/music", "description": "AI Music generation via Gemini Lyria"},

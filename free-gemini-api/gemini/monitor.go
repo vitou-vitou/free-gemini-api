@@ -203,13 +203,20 @@ func GetActiveWorkerCount() int {
 }
 
 func getAccountIDFromCookies(cookies []CookieObject) string {
-	for _, c := range cookies {
-		if c.Name == "__Secure-1PSID" || c.Name == "SID" || c.Name == "HSID" {
+	// SID outlives __Secure-1PSID rotation. Prefer it so extension re-sync
+	// overwrites the same account_*.json instead of minting a new worker.
+	for _, name := range []string{"SID", "HSID", "__Secure-1PSID"} {
+		for _, c := range cookies {
+			if c.Name != name {
+				continue
+			}
 			cleanVal := regexp.MustCompile(`[^a-zA-Z0-9]`).ReplaceAllString(c.Value, "")
 			if len(cleanVal) > 10 {
 				return cleanVal[:10]
 			}
-			return cleanVal
+			if cleanVal != "" {
+				return cleanVal
+			}
 		}
 	}
 	return "primary"

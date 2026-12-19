@@ -212,8 +212,8 @@ function getFormattedCookies(callback) {
 
     const formatted = googleCookies.map(c => {
       let exp = c.expirationDate;
-      if (!exp || c.session) {
-        exp = Math.floor(Date.now() / 1000) + 31536000; // Default 1 year
+      if (!exp && !c.session) {
+        exp = Math.floor(Date.now() / 1000) + 31536000;
       }
 
       let sameSite = c.sameSite || 'unspecified';

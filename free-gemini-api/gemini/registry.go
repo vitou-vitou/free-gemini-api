@@ -440,6 +440,19 @@ var defaultBuiltinModels = []ModelConfig{
 		IsDefault:      false,
 		Source:         "builtin",
 	},
+	{
+		ID:          "gemini-helium",
+		DisplayName: "Google Gemini Helium",
+		Description: "High-volume intelligence with speed (Chrome Helium picker)",
+		// shortcut: no public Gemini-web Helium ModeID yet; everyday hash until HTML discovery / CDP replaces it.
+		ModeID:         "56fdd199312815e2",
+		HeaderTemplate: `[1,null,null,null,"%s",null,null,0,[4],null,null,2]`,
+		MinTier:        "free",
+		Aliases:        []string{"helium", "hellium", "gemini-helium"},
+		Capabilities:   []string{"chat", "stream", "vision", "tools", "fast"},
+		IsDefault:      false,
+		Source:         "builtin",
+	},
 }
 
 // GetModelRegistry returns the singleton ModelRegistry
@@ -596,6 +609,11 @@ func (r *ModelRegistry) Resolve(name string) *ModelConfig {
 	}
 	if strings.Contains(clean, "carbon") {
 		if m, ok := r.models["gemini-4-carbon"]; ok {
+			return m
+		}
+	}
+	if strings.Contains(clean, "helium") || strings.Contains(clean, "hellium") {
+		if m, ok := r.models["gemini-helium"]; ok {
 			return m
 		}
 	}
