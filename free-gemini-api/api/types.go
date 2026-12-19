@@ -1,7 +1,10 @@
 package api
 
 import (
+	"encoding/base64"
 	"encoding/json"
+	"fmt"
+	"goapi/gemini"
 	"strings"
 )
 
@@ -49,6 +52,82 @@ func FlattenContent(raw json.RawMessage) string {
 		return b.String()
 	}
 	return string(raw)
+}
+
+// decodeDataURL decodes a "data:<mime>;base64,<payload>" URL.
+// ponytail: data URLs only. Remote http(s) images are not fetched — add that
+// if a client actually needs it.
+func decodeDataURL(u string) ([]byte, string, bool) {
+	if !strings.HasPrefix(u, "data:") {
+		return nil, "", false
+	}
+	comma := strings.Index(u, ",")
+	if comma < 0 {
+		return nil, "", false
+	}
+	meta, payload := u[5:comma], u[comma+1:]
+	if !strings.Contains(meta, "base64") {
+		return nil, "", false
+	}
+	mime := meta
+	if i := strings.Index(meta, ";"); i > 0 {
+		mime = meta[:i]
+	}
+	if mime == "" {
+		mime = "image/png"
+	}
+	b, err := base64.StdEncoding.DecodeString(payload)
+	if err != nil {
+		return nil, "", false
+	}
+	return b, mime, true
+}
+
+// ExtractImages pulls image parts out of OpenAI content arrays. FlattenContent
+// keeps only the text, so without this the image half of a vision request is
+// silently discarded. Accepts both shapes clients send:
+//   {"type":"image_url","image_url":{"url":"data:..."}}
+//   {"type":"image_url","imageUrl":{"url":"data:..."}}
+func ExtractImages(msgs []OpenAIChatMessage) []gemini.ImageInput {
+	var out []gemini.ImageInput
+	for _, m := range msgs {
+		if !strings.EqualFold(m.Role, "user") || len(m.Content) == 0 {
+			continue
+		}
+		var parts []map[string]any
+		if err := json.Unmarshal(m.Content, &parts); err != nil {
+			continue
+		}
+		for _, p := range parts {
+			url := ""
+			for _, key := range []string{"image_url", "imageUrl"} {
+				if v, ok := p[key].(map[string]any); ok {
+					if s, ok := v["url"].(string); ok {
+						url = s
+					}
+				}
+			}
+			if url == "" {
+				if s, ok := p["url"].(string); ok {
+					url = s
+				}
+			}
+			data, mime, ok := decodeDataURL(url)
+			if !ok {
+				continue
+			}
+			ext := ".png"
+			if i := strings.LastIndex(mime, "/"); i >= 0 && i+1 < len(mime) {
+				ext = "." + mime[i+1:]
+			}
+			out = append(out, gemini.ImageInput{
+				Data:     data,
+				Filename: fmt.Sprintf("image_%d%s", len(out), ext),
+				MimeType: mime,
+			})
+		}
+	}
+	return out
 }
 
 // contentRawString marshals a Go string into a RawMessage JSON string literal

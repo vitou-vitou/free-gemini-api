@@ -427,6 +427,12 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 		}
 	}
 
+	// Vision: images live in content parts that FlattenContent drops, so pull
+	// them out here and take a separate path that uploads them to Gemini.
+	if images := ExtractImages(req.Messages); len(images) > 0 {
+		return handleOpenAIChatWithImages(c, req, images, model, requiredTier, sessionID, sessionKey, prompt)
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 
@@ -840,3 +846,106 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 
 	return c.JSON(openAIResp)
 }
+
+// handleOpenAIChatWithImages serves /v1/chat/completions requests that carry
+// image content parts. Images ride the same upload path as POST /chat
+// (AskWithImagesModel), the only route where the Gemini web client can attach
+// media.
+//
+// ponytail: image turns always start a fresh upstream conversation - no
+// session continuation, no tool calling. Add delta continuation only if
+// multi-turn vision with history is actually needed.
+func handleOpenAIChatWithImages(c fiber.Ctx, req OpenAIChatCompletionRequest,
+	images []gemini.ImageInput, model, requiredTier, sessionID, sessionKey, prompt string) error {
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+
+	pool := GetWorkerPool()
+	var usedWorker *AccountWorker
+	resp, err := pool.ExecuteQueuedWithTier(ctx, sessionID, requiredTier, func(w *AccountWorker) (*gemini.GeminiResponse, error) {
+		usedWorker = w
+		return w.Client.AskWithImagesModel(prompt, images, model)
+	})
+	if err != nil {
+		if ctx.Err() == context.DeadlineExceeded {
+			return c.Status(504).JSON(fiber.Map{"error": "Request timed out in worker queue."})
+		}
+		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
+	}
+
+	arranged := gemini.ArrangeGeminiOutput(resp.Text)
+	pTokens := CountTokens(prompt)
+	cTokens := CountTokens(arranged.CleanText)
+
+	if req.Stream {
+		c.Set("Content-Type", "text/event-stream")
+		c.Set("Cache-Control", "no-cache")
+		c.Set("Connection", "keep-alive")
+		c.Set("X-Accel-Buffering", "no")
+		return c.SendStreamWriter(func(w *bufio.Writer) {
+			chunkID := "chatcmpl-" + uuid.NewString()[:12]
+			createdTime := time.Now().Unix()
+			chunk, _ := json.Marshal(OpenAIChatCompletionChunk{
+				ID: chunkID, Object: "chat.completion.chunk", Created: createdTime, Model: model,
+				Choices: []OpenAIStreamChoice{{Index: 0, Delta: OpenAIDelta{
+					Role: "assistant", Content: arranged.CleanText, ReasoningContent: arranged.ReasoningContent}}},
+			})
+			fmt.Fprintf(w, "data: %s\n\n", chunk)
+			final, _ := json.Marshal(OpenAIChatCompletionChunk{
+				ID: chunkID, Object: "chat.completion.chunk", Created: createdTime, Model: model,
+				Choices: []OpenAIStreamChoice{{Index: 0, FinishReason: arranged.FinishReason}},
+			})
+			fmt.Fprintf(w, "data: %s\n\ndata: [DONE]\n\n", final)
+			w.Flush()
+		})
+	}
+
+	var message OpenAIChatMessage
+	if arranged.IsToolCall {
+		var toolCalls []OpenAIToolCall
+		for _, tc := range arranged.ToolCalls {
+			toolCalls = append(toolCalls, OpenAIToolCall{
+				ID: tc.ID, Type: tc.Type,
+				Function: OpenAIToolCallFunction{Name: tc.Function.Name, Arguments: tc.Function.Arguments},
+			})
+		}
+		message = OpenAIChatMessage{Role: "assistant", ToolCalls: toolCalls}
+	} else {
+		message = OpenAIChatMessage{Role: "assistant", Content: contentRawString(arranged.CleanText)}
+	}
+	if arranged.ReasoningContent != "" {
+		rc := arranged.ReasoningContent
+		message.ReasoningContent = &rc
+	}
+
+	userIP := c.IP()
+	go func() {
+		tier := "free"
+		accID := ""
+		if usedWorker != nil {
+			tier = usedWorker.Tier
+			accID = usedWorker.ID
+		}
+		db.LogMessageWithTier(resp.ConversationID, sessionID, "user", prompt, model, pTokens, tier, accID)
+		if arranged.CleanText != "" {
+			db.LogMessageWithTier(resp.ConversationID, sessionID, "assistant", arranged.CleanText, model, cTokens, tier, accID)
+		}
+		db.LogRequest("/v1/chat/completions", "POST", userIP, 200, resp.Elapsed*1000)
+		AutoExportAnalytics()
+	}()
+
+	return c.JSON(OpenAIChatCompletionResponse{
+		ID:      "chatcmpl-" + uuid.NewString()[:12],
+		Object:  "chat.completion",
+		Created: time.Now().Unix(),
+		Model:   model,
+		Choices: []OpenAIChoice{{Index: 0, Message: message, FinishReason: arranged.FinishReason}},
+		Usage: &OpenAIUsage{
+			PromptTokens:     pTokens,
+			CompletionTokens: cTokens,
+			TotalTokens:      pTokens + cTokens,
+		},
+	})
+}
+
