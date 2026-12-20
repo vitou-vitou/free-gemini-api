@@ -41,13 +41,23 @@ var (
 
 // BroadcastCookieRefresh sends a trigger_sync message to all connected Chrome Extension clients
 func BroadcastCookieRefresh() {
+	broadcastCookieRefresh(false)
+}
+
+// BroadcastCookieRefreshNow skips the 3s coalesce. LoginRedirect recovery must
+// actually reach the extension, not share a watchdog broadcast that already ran.
+func BroadcastCookieRefreshNow() {
+	broadcastCookieRefresh(true)
+}
+
+func broadcastCookieRefresh(force bool) {
 	activeClientsMu.Lock()
 	defer activeClientsMu.Unlock()
 
 	lastSyncMu.Lock()
-	if time.Since(lastBroadcastSync) < 3*time.Second {
+	if !force && time.Since(lastBroadcastSync) < 3*time.Second {
 		lastSyncMu.Unlock()
-		return // Coalesce rapid consecutive broadcasts
+		return
 	}
 	lastBroadcastSync = time.Now()
 	lastSyncMu.Unlock()
@@ -200,6 +210,18 @@ func GetActiveWorkerCount() int {
 	activeClientsMu.Lock()
 	defer activeClientsMu.Unlock()
 	return len(activeClients)
+}
+
+func waitUntilFileNewer(path string, prev time.Time, timeout time.Duration) bool {
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		st, err := os.Stat(path)
+		if err == nil && st.ModTime().After(prev) {
+			return true
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	return false
 }
 
 func getAccountIDFromCookies(cookies []CookieObject) string {

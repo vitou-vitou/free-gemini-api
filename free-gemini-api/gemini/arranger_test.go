@@ -161,3 +161,27 @@ func TestArrangeGeminiOutput_SandboxCleanup(t *testing.T) {
 		t.Errorf("Expected cleaned ```text fence, got %q", res.CleanText)
 	}
 }
+
+func TestArrangeGeminiOutput_ArtifactLinesRemoved(t *testing.T) {
+	raw := "PC specs cannot be read.\n\nhttp://googleusercontent.com/lmdx_content/abc123\n\nVideo walkthrough.\n\nhttps://googleusercontent.com/card_content/42"
+	res := ArrangeGeminiOutput(raw)
+	if strings.Contains(res.CleanText, "lmdx_content") || strings.Contains(res.CleanText, "card_content") {
+		t.Fatalf("CleanText still contains bare artifact lines: %q", res.CleanText)
+	}
+	if res.CleanText != "PC specs cannot be read.\n\nVideo walkthrough." {
+		t.Fatalf("Unexpected cleaned text: %q", res.CleanText)
+	}
+}
+
+func TestArrangeGeminiOutput_ArtifactURLsInProseKept(t *testing.T) {
+	cases := []string{
+		"Inspect https://googleusercontent.com/lmdx_content/abc123 for debugging.",
+		"Read [captured artifact](https://googleusercontent.com/card_content/42).",
+		"https://googleusercontent.com/ordinary_asset/42",
+	}
+	for _, raw := range cases {
+		if got := ArrangeGeminiOutput(raw).CleanText; got != raw {
+			t.Errorf("Expected URL-bearing prose to remain %q, got %q", raw, got)
+		}
+	}
+}

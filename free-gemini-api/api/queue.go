@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"goapi/db"
 	"goapi/gemini"
-	"goapi/notify"
 	"log"
 	"os"
 	"path/filepath"
@@ -168,6 +167,13 @@ func (p *WorkerPool) ReloadPool() {
 
 	p.workers = updatedWorkers
 	log.Printf("✨ [WorkerPool] Pool reloaded: %d active account worker(s) available", len(p.workers))
+}
+
+// Count returns the current number of workers in the pool.
+func (p *WorkerPool) Count() int {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return len(p.workers)
 }
 
 // BindAffinity binds a conversation ID or agent key to an account ID
@@ -357,12 +363,14 @@ func (p *WorkerPool) AcquireWorkerWithTier(ctx context.Context, affinityKey stri
 				}
 			}
 
-			// Pass 2: If free authenticated workers busy or absent, allow healthy subscription workers
+			// Pass 2: Prefer the zero-login guest worker before consuming an
+			// authenticated subscription account. This also avoids delaying free
+			// requests behind stale cookie recovery.
 			if bestWorker == nil {
 				for i := 0; i < workersCount; i++ {
 					idx := (int(offset) + i) % workersCount
 					w := p.workers[idx]
-					if !w.IsHealthy() || w.ID == "guest" {
+					if !w.IsHealthy() || w.ID != "guest" {
 						continue
 					}
 					inFlight := atomic.LoadInt64(&w.InFlight)
@@ -373,12 +381,13 @@ func (p *WorkerPool) AcquireWorkerWithTier(ctx context.Context, affinityKey stri
 				}
 			}
 
-			// Pass 3: Fall back to guest worker if no authenticated workers available or all on cooldown
+			// Pass 3: If both free authenticated and guest workers are busy or
+			// unavailable, allow a healthy authenticated subscription worker.
 			if bestWorker == nil {
 				for i := 0; i < workersCount; i++ {
 					idx := (int(offset) + i) % workersCount
 					w := p.workers[idx]
-					if !w.IsHealthy() {
+					if !w.IsHealthy() || w.ID == "guest" {
 						continue
 					}
 					inFlight := atomic.LoadInt64(&w.InFlight)
@@ -422,13 +431,6 @@ func (p *WorkerPool) ReleaseWorker(worker *AccountWorker, err error) {
 
 	if err == nil {
 		atomic.AddInt64(&worker.TotalServed, 1)
-		// A success after a cooldown/recovering window is the recovery event:
-		// without this, an operator only ever sees the outage, never the all-clear.
-		if worker.Status == "cooldown" || worker.Status == "recovering" {
-			notify.SendKeyed("recovered:"+worker.ID, notify.Info,
-				"Worker recovered",
-				fmt.Sprintf("worker=%s tier=%s served=%d errors=%d", worker.ID, worker.Tier, worker.TotalServed, worker.TotalErrors))
-		}
 		worker.Status = "active"
 		_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "active", worker.Tier)
 		return
@@ -452,29 +454,16 @@ func (p *WorkerPool) ReleaseWorker(worker *AccountWorker, err error) {
 		worker.Status = "cooldown"
 		worker.CooldownUntil = time.Now().Add(60 * time.Second)
 		log.Printf("⏳ [WorkerPool] Worker [%s] (Tier: %s) rate limited (429/quota). In cooldown for 60s.", worker.ID, worker.Tier)
-		// Keyed per worker+tier so a 429 storm produces one alert per cooldown window.
-		notify.SendKeyed("rate_limit:"+worker.ID, notify.Warn,
-			"Worker rate limited",
-			fmt.Sprintf("worker=%s tier=%s served=%d errors=%d cooldown=60s", worker.ID, worker.Tier, worker.TotalServed, worker.TotalErrors))
 		_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "rate_limited", worker.Tier)
 	} else if isAuthOrExpiry {
 		worker.Status = "recovering"
 		worker.CooldownUntil = time.Now().Add(15 * time.Second)
 		log.Printf("🚨 [WorkerPool] Worker [%s] auth/session issue detected. Triggering cookie sync...", worker.ID)
-		notify.SendKeyed("auth:"+worker.ID, notify.Critical,
-			"Worker auth/session expired",
-			fmt.Sprintf("worker=%s tier=%s cookie=%s action=cookie_sync errors=%d", worker.ID, worker.Tier, worker.CookiePath, worker.TotalErrors))
 		gemini.BroadcastCookieRefresh()
+		_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "error", worker.Tier)
 	} else {
-		// A worker that keeps failing without matching a known signature is still
-		// worth surfacing, but at a lower severity and deduped the same way.
-		if worker.TotalErrors > 0 && worker.TotalServed == 0 {
-			notify.SendKeyed("error:"+worker.ID, notify.Warn,
-				"Worker failing without success",
-				fmt.Sprintf("worker=%s tier=%s errors=%d served=0", worker.ID, worker.Tier, worker.TotalErrors))
-		}
+		_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "error", worker.Tier)
 	}
-	_ = db.RecordAccountUsage(worker.ID, worker.CookiePath, "error", worker.Tier)
 }
 
 // ExecuteQueued dispatches a request through the worker pool with automatic retry on alternative workers
@@ -482,13 +471,6 @@ func (p *WorkerPool) ExecuteQueued(ctx context.Context, affinityKey string, op f
 	return p.ExecuteQueuedWithTier(ctx, affinityKey, "", func(w *AccountWorker) (*gemini.GeminiResponse, error) {
 		return op(w.Client)
 	})
-}
-
-// Count returns the number of registered workers.
-func (p *WorkerPool) Count() int {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	return len(p.workers)
 }
 
 // ExecuteQueuedWithTier handles request execution with specific tier requirement

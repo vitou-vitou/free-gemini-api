@@ -32,6 +32,13 @@ func createMockPool(workerCount int, maxConcurrency int64) *WorkerPool {
 	return pool
 }
 
+func TestWorkerPool_Count(t *testing.T) {
+	pool := createMockPool(3, 2)
+	if got := pool.Count(); got != 3 {
+		t.Fatalf("Count() = %d, want 3", got)
+	}
+}
+
 func TestWorkerPool_LeastBusyBalancing(t *testing.T) {
 	pool := createMockPool(3, 2)
 	ctx := context.Background()
@@ -264,6 +271,24 @@ func TestWorkerPool_TierRouting(t *testing.T) {
 	_, errMissingSub := poolOnlyFree.AcquireWorkerWithTier(ctx, "", "subscription")
 	if errMissingSub == nil {
 		t.Errorf("Expected error requesting subscription model without subscription accounts in pool, got nil")
+	}
+}
+
+func TestWorkerPool_FreeRequestPrefersGuestBeforeSubscriptionFallback(t *testing.T) {
+	pool := &WorkerPool{
+		maxConcurrencyPerWorker: 1,
+		workers: []*AccountWorker{
+			{ID: "expired_sub", Client: &gemini.GeminiClient{}, Status: "active", Tier: "subscription"},
+			{ID: "guest", Client: &gemini.GeminiClient{}, Status: "active", Tier: "free"},
+		},
+	}
+	worker, err := pool.AcquireWorkerWithTier(context.Background(), "", "free")
+	if err != nil {
+		t.Fatalf("AcquireWorkerWithTier failed: %v", err)
+	}
+	defer pool.ReleaseWorker(worker, nil)
+	if worker.ID != "guest" {
+		t.Fatalf("free request selected %q, want guest", worker.ID)
 	}
 }
 

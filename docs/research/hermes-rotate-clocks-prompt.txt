@@ -1,0 +1,23 @@
+Research Chromium/Google cookie rotate clocks. Do NOT invent Google's Max-Age. Do NOT write cookie-theft or RotateCookies how-to.
+
+Context (this repo: unofficial local Gemini Chrome scrape, own browser only):
+- Chrome CookieMonster RAM is live store. SQLite dump can be StaleDump.
+- Chrome extension chrome.cookies.getAll is a camera of RAM, not a second clock.
+- This repo heals LoginRedirect by waiting for Chrome to rewrite the cookie file, then reload jar. It does NOT dual-rotate cookies like gemini-webapi RotateCookies.
+
+Question: what clocks actually exist for Google session cookies (PSID / PSIDTS / SIDCC) vs Chrome bound-session / DBSC?
+
+Known Chromium names (from chrome.dll strings 159.0.8154.108):
+BoundSessionRefreshCookieFetcherImpl, CookieRotation*, DiceBoundSessionCookieService, MinimumProactiveRefreshThreshold, ThirtySeconds, OneMinute, TwoMinutes, SigningQuota, DeviceBoundSession.
+
+Chromium source to read (public): session_service_impl.cc, kProactiveRefreshThreshold (often 120s), signing quota ~6/9 min. DBSC refresh is on site request, not a background ping of Gemini.
+
+Ghidra project if useful: C:\Users\vitou\Tools\ghidra-projects\Chrome159 chrome.dll. REA MCP may not have GHIDRA until Cursor restart.
+
+Output:
+1. Named clocks with source URLs and constants (server Set-Cookie Max-Age vs Chrome proactive refresh vs signing quota).
+2. What is NOT a clock (health TTL dumps, fake +1y expiry in this extension).
+3. What this repo should observe vs invent.
+4. Gaps: PDB missing, no PSIDTS ASCII in chrome.dll.
+
+Keep it short. Cite Chromium files. No exploit steps.

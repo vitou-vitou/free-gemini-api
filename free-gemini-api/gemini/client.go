@@ -354,30 +354,6 @@ func (c *GeminiClient) loadCookies() error {
 	return fmt.Errorf("unsupported cookie format in %s", c.cookiesFile)
 }
 
-// cookieHeader is the Cookie header for Gemini requests. Prefer the tls jar so
-// Set-Cookie rotations (PSIDTS) are sent; RawCookies is a load-time freeze.
-func (c *GeminiClient) cookieHeader() string {
-	if c.client != nil {
-		u, err := url.Parse("https://gemini.google.com")
-		if err == nil {
-			if cookies := c.client.GetCookies(u); len(cookies) > 0 {
-				parts := make([]string, 0, len(cookies))
-				for _, ck := range cookies {
-					parts = append(parts, ck.Name+"="+ck.Value)
-				}
-				return strings.Join(parts, "; ")
-			}
-		}
-	}
-	return c.RawCookies
-}
-
-func applyStdCookieHeader(req *stdhttp.Request, c *GeminiClient) {
-	if h := c.cookieHeader(); h != "" {
-		req.Header.Set("Cookie", h)
-	}
-}
-
 func parseCookieString(raw, domain string) []*http.Cookie {
 	var cookies []*http.Cookie
 	parts := strings.Split(raw, "; ")
@@ -757,7 +733,9 @@ func (c *GeminiClient) doStreamRequestQUIC(fullURL string, data url.Values, mode
 	req.Header.Set("x-goog-ext-525001261-jspb", jspbVal)
 	req.Header.Set("x-goog-ext-525005358-jspb", `["DIRECT-API-SESSION",1]`)
 	req.Header.Set("x-goog-ext-73010989-jspb", modelCfg.BuildModeHeaderValue())
-	applyStdCookieHeader(req, c)
+	if c.RawCookies != "" {
+		req.Header.Set("Cookie", c.RawCookies)
+	}
 
 	resp, err := c.quicClient.Do(req)
 	if err != nil {
@@ -841,6 +819,10 @@ func nextStreamDelta(sent, snapshot string) (delta, newSent string) {
 	return "", sent
 }
 
+func cleanStreamSnapshot(text string) string {
+	return sanitizeGeminiContent(text)
+}
+
 func (c *GeminiClient) readAndProcessStream(body io.Reader, onChunk func(text string)) (string, error) {
 	bodyBytes, err := io.ReadAll(body)
 	if err != nil {
@@ -859,7 +841,7 @@ func (c *GeminiClient) readAndProcessStream(body io.Reader, onChunk func(text st
 		tempResp := &GeminiResponse{}
 		parseResponse(line, tempResp)
 
-		snapshot := tempResp.Text
+		snapshot := cleanStreamSnapshot(tempResp.Text)
 		if snapshot == "" || isArtifactStreamText(snapshot) {
 			continue
 		}
@@ -1427,7 +1409,9 @@ func (c *GeminiClient) sendRequestQUIC(fullURL string, data url.Values, modelCfg
 	req.Header.Set("x-goog-ext-525001261-jspb", jspbVal)
 	req.Header.Set("x-goog-ext-525005358-jspb", `["DIRECT-API-SESSION",1]`)
 	req.Header.Set("x-goog-ext-73010989-jspb", modelCfg.BuildModeHeaderValue())
-	applyStdCookieHeader(req, c)
+	if c.RawCookies != "" {
+		req.Header.Set("Cookie", c.RawCookies)
+	}
 
 	resp, err := c.quicClient.Do(req)
 	if err != nil {
@@ -1639,9 +1623,10 @@ func (c *GeminiClient) DownloadFile(urlStr, savePath string) error {
 		return fmt.Errorf("download client init failed: %w", err)
 	}
 
+	// Use CachedImageCookies (from extension bridge) if available, else RawCookies
 	cookieStr := CachedImageCookies
 	if cookieStr == "" {
-		cookieStr = c.cookieHeader()
+		cookieStr = c.RawCookies
 	}
 
 	currentURL := urlStr

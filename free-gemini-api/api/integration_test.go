@@ -14,6 +14,84 @@ import (
 	"github.com/gofiber/fiber/v3"
 )
 
+func TestResolveToolPolicy(t *testing.T) {
+	tools := []map[string]any{{"type": "function", "function": map[string]any{"name": "run_shell"}}}
+	cases := []struct {
+		name     string
+		choice   any
+		inject   bool
+		required bool
+		function string
+	}{
+		{"omitted", nil, true, false, ""},
+		{"auto", "auto", true, false, ""},
+		{"none", "none", false, false, ""},
+		{"required", "required", true, true, ""},
+		{"named", map[string]any{"type": "function", "function": map[string]any{"name": "run_shell"}}, true, true, "run_shell"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := resolveToolPolicy(tools, tc.choice)
+			if got.Inject != tc.inject || got.Required != tc.required || got.FunctionName != tc.function {
+				t.Fatalf("resolveToolPolicy() = %+v", got)
+			}
+		})
+	}
+}
+
+func TestModelForToolPolicyUsesRegisteredTaskModel(t *testing.T) {
+	if got := modelForToolPolicy("gemini-4-neon-thinking-high", toolPolicy{Inject: true}); got != "gemini-4-neon-task" {
+		t.Fatalf("tool-enabled Neon model = %q, want gemini-4-neon-task", got)
+	}
+	if got := modelForToolPolicy("gemini-4-hydrogen", toolPolicy{Inject: true}); got != "gemini-4-hydrogen-task" {
+		t.Fatalf("tool-enabled Hydrogen model = %q, want gemini-4-hydrogen-task", got)
+	}
+	if got := modelForToolPolicy("gemini-4-neon-thinking-high", toolPolicy{}); got != "gemini-4-neon-thinking-high" {
+		t.Fatalf("plain chat model changed to %q", got)
+	}
+	if mode := gemini.GetModelRegistry().Resolve(modelForToolPolicy("gemini-4-neon-thinking-high", toolPolicy{Inject: true})).BuildModeHeaderValue(); mode != "[40]" {
+		t.Fatalf("routed tool model mode = %q, want [40]", mode)
+	}
+}
+
+func TestRequiredToolRetryInstruction(t *testing.T) {
+	if got := requiredToolRetryInstruction(toolPolicy{Required: true}); got == "" || !bytes.Contains([]byte(got), []byte("<tool_call>")) {
+		t.Fatalf("generic retry instruction missing tool-call requirement: %q", got)
+	}
+	if got := requiredToolRetryInstruction(toolPolicy{Required: true, FunctionName: "run_shell"}); !bytes.Contains([]byte(got), []byte("run_shell")) {
+		t.Fatalf("named retry instruction missing function name: %q", got)
+	}
+}
+
+func TestIsToolCapabilityRefusal(t *testing.T) {
+	refusals := []string{
+		"I have no local filesystem or shell access.",
+		"I cannot count files in that folder from this session.",
+	}
+	for _, text := range refusals {
+		if !isToolCapabilityRefusal(text) {
+			t.Errorf("expected capability refusal: %q", text)
+		}
+	}
+	if isToolCapabilityRefusal("There are 60 files.") {
+		t.Fatal("normal answer classified as refusal")
+	}
+}
+
+func TestToolOutputSatisfiesPolicy(t *testing.T) {
+	runShell := gemini.ArrangeGeminiOutput(`<tool_call>{"name":"run_shell","arguments":{}}</tool_call>`)
+	other := gemini.ArrangeGeminiOutput(`<tool_call>{"name":"other","arguments":{}}</tool_call>`)
+	if !toolOutputSatisfiesPolicy(runShell, toolPolicy{Required: true, FunctionName: "run_shell"}) {
+		t.Fatal("required named tool should satisfy policy")
+	}
+	if toolOutputSatisfiesPolicy(other, toolPolicy{Required: true, FunctionName: "run_shell"}) {
+		t.Fatal("wrong tool must not satisfy named policy")
+	}
+	if !toolOutputSatisfiesPolicy(other, toolPolicy{Required: true}) {
+		t.Fatal("any parsed tool should satisfy generic required policy")
+	}
+}
+
 func TestE2E_RoutesAndTierTracking(t *testing.T) {
 	// Initialize database
 	_, err := db.InitDB()
@@ -100,7 +178,6 @@ func TestE2E_RoutesAndTierTracking(t *testing.T) {
 	if !foundArgon {
 		t.Errorf("gemini-4-argon with tier free not found")
 	}
-
 
 	// 2. TEST POST /v1/models (Register custom model dynamically at runtime)
 	newModelPayload := map[string]interface{}{

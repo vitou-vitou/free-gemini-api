@@ -1,0 +1,68 @@
+
+    _______ __
+   / ____(_) /_  ___  _____
+  / /_  / / __ \/ _ \/ ___/
+ / __/ / / /_/ /  __/ /
+/_/   /_/_.___/\___/_/          v3.4.0
+--------------------------------------------------
+INFO Server started on: 	http://127.0.0.1:8001 (bound on host 0.0.0.0 and port 8001)
+INFO Application name: 		Gemini Go API (HTTP/3 QUIC + Gemini Models + Arranger Engine)
+INFO Total handlers: 		41
+INFO Prefork: 			Disabled
+INFO PID: 			28828
+INFO Total process count: 	1
+
+13:11:08 | 200 |      3.3083ms |       127.0.0.1 | GET     | /v1/models           
+13:11:20 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:11:29 | 200 |      1.2419ms |       127.0.0.1 | GET     | /health              
+13:11:32 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:11:34 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:11:38 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:11:39 | 200 |       820.3µs |       127.0.0.1 | GET     | /v1/models           
+13:11:40 | 200 |         543µs |       127.0.0.1 | POST    | /v1/chat/completions 
+13:11:44 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:11:52 | 200 |       506.2µs |       127.0.0.1 | POST    | /v1/chat/completions 
+13:11:54 | 200 |            0s |       127.0.0.1 | POST    | /v1/chat/completions 
+13:11:56 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:12:08 | 200 |       650.9µs |       127.0.0.1 | GET     | /v1/models           
+13:12:09 | 200 |       643.2µs |       127.0.0.1 | POST    | /v1/chat/completions 
+13:12:12 | 200 |       419.3µs |       127.0.0.1 | GET     | /v1/models           
+13:12:20 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:12:32 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:12:43 | 200 |      1.5455ms |       127.0.0.1 | GET     | /health              
+13:12:43 | 200 |       531.2µs |       127.0.0.1 | GET     | /v1/models           
+13:12:56 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:13:07 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:13:19 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:13:31 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:13:43 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:13:55 | 200 |       958.2µs |       127.0.0.1 | GET     | /v1/models           
+13:14:07 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:14:19 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:14:31 | 200 |       664.7µs |       127.0.0.1 | GET     | /v1/models           
+13:14:42 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:14:54 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:14:57 | 200 |       947.1µs |       127.0.0.1 | GET     | /v1/models           
+13:14:58 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:15:00 | 200 |       505.8µs |       127.0.0.1 | POST    | /v1/chat/completions 
+13:15:06 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:15:12 | 200 |       994.9µs |       127.0.0.1 | POST    | /v1/chat/completions 
+13:15:18 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:15:30 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:15:41 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:15:42 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:15:42 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:15:43 | 200 |            0s |       127.0.0.1 | POST    | /v1/chat/completions 
+13:15:52 | 200 |       567.7µs |       127.0.0.1 | POST    | /v1/chat/completions 
+13:15:53 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:15:57 | 200 |         722µs |       127.0.0.1 | POST    | /v1/chat/completions 
+13:16:05 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:16:06 | 200 |            0s |       127.0.0.1 | POST    | /v1/chat/completions 
+13:16:12 | 200 |            0s |       127.0.0.1 | POST    | /v1/chat/completions 
+13:16:14 | 200 |       710.2µs |       127.0.0.1 | POST    | /v1/chat/completions 
+13:16:17 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:16:23 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           
+13:16:24 | 200 |       837.3µs |       127.0.0.1 | GET     | /v1/models           
+13:16:25 | 200 |            0s |       127.0.0.1 | POST    | /v1/chat/completions 
+13:16:29 | 200 |      2.7522ms |       127.0.0.1 | GET     | /v1/models           
+13:16:40 | 200 |            0s |       127.0.0.1 | GET     | /v1/models           

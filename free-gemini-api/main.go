@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"goapi/api"
 	"goapi/db"
@@ -143,7 +144,29 @@ func main() {
 	}()
 
 	log.Printf("🚀 Free Gemini API Server starting on port :%s (HTTP/3 QUIC enabled)...", port)
+	// #region agent log
+	func() {
+		f, err := os.OpenFile(`C:\Users\vitou\Downloads\free-gemini-api-main\free-gemini-api-main\.cursor\debug-41a62b.log`, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		if err != nil {
+			return
+		}
+		defer f.Close()
+		b, _ := json.Marshal(map[string]any{"sessionId": "41a62b", "hypothesisId": "A", "location": "main.go:Listen", "message": "about to listen", "data": map[string]any{"port": port}, "timestamp": time.Now().UnixMilli()})
+		_, _ = f.Write(append(b, '\n'))
+	}()
+	// #endregion
 	if err := app.Listen(":" + port); err != nil {
+		// #region agent log
+		func() {
+			f, e2 := os.OpenFile(`C:\Users\vitou\Downloads\free-gemini-api-main\free-gemini-api-main\.cursor\debug-41a62b.log`, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+			if e2 != nil {
+				return
+			}
+			defer f.Close()
+			b, _ := json.Marshal(map[string]any{"sessionId": "41a62b", "hypothesisId": "C", "location": "main.go:ListenErr", "message": "listen stopped", "data": map[string]any{"err": err.Error(), "port": port}, "timestamp": time.Now().UnixMilli()})
+			_, _ = f.Write(append(b, '\n'))
+		}()
+		// #endregion
 		log.Printf("Server stopped: %v", err)
 	}
 	log.Println("🏁 Free Gemini API server exited cleanly.")

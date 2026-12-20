@@ -41,6 +41,14 @@ func TestNextStreamDelta_EmptySnapshotIgnored(t *testing.T) {
 	}
 }
 
+func TestCleanStreamSnapshotRemovesArtifactLines(t *testing.T) {
+	in := "Cannot access shell.\n\nhttp://googleusercontent.com/lmdx_content/abc123\n\nTry PowerShell."
+	want := "Cannot access shell.\n\nTry PowerShell."
+	if got := cleanStreamSnapshot(in); got != want {
+		t.Fatalf("cleanStreamSnapshot() = %q, want %q", got, want)
+	}
+}
+
 func TestIsArtifactStreamText(t *testing.T) {
 	cases := []struct {
 		in   string

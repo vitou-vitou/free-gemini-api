@@ -1,0 +1,268 @@
+2026/12/20 13:10:38 ⚠️  No .env file found, using system environment variables
+2026/12/20 13:10:39 🗄️  SQLite Database initialized successfully at data/gemini.db (WAL Mode)
+2026/12/20 13:10:39 📡 Cookie WebSocket Server listening on 0.0.0.0:9226
+2026/12/20 13:10:39 🛡️ Passive Cookie Health Monitor started (logs status every 30m, on-demand sync only)
+2026/12/20 13:10:39 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:10:39 InitSession attempt 1: status 200, body length 961648, snippet: <!doctype html><html lang="en-US" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewpo
+2026/12/20 13:10:39 ⚠️ Session expired detected. Requesting Chrome Extension to proactively rotate cookies...
+2026/12/20 13:10:39 ℹ️ No Chrome Extension workers currently connected to receive trigger_sync
+2026/12/20 13:10:41 🔌 Chrome Extension connected to cookie bridge (Active Workers: 1)
+2026/12/20 13:10:41 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:10:41 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:10:41 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:10:42 🔌 Chrome Extension connected to cookie bridge (Active Workers: 2)
+2026/12/20 13:10:42 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:10:42 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:10:42 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:10:44 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:10:44 InitSession attempt 2: status 200, body length 871095, snippet: <!doctype html><html lang="en-US" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewpo
+2026/12/20 13:10:44 🚀 [WorkerPool] Registered new Account Worker [ASUR0hHP1y] (Tier: subscription) from cookies\account_ASUR0hHP1y.json
+2026/12/20 13:10:44 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:10:45 InitSession attempt 1: status 200, body length 873920, snippet: <!doctype html><html lang="en-US" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewpo
+2026/12/20 13:10:45 ⚠️ Session expired detected. Requesting Chrome Extension to proactively rotate cookies...
+2026/12/20 13:10:45 📢 Triggering memory sync to 2 connected Chrome Extension worker(s)...
+2026/12/20 13:10:50 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:10:50 InitSession attempt 2: status 200, body length 870006, snippet: <!doctype html><html lang="en-US" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewpo
+2026/12/20 13:10:50 🚀 [WorkerPool] Registered new Account Worker [AzBayQUONO] (Tier: subscription) from cookies\account_AzBayQUONO.json
+2026/12/20 13:10:50 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:10:51 InitSession attempt 1: status 200, body length 870115, snippet: <!doctype html><html lang="en-US" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewpo
+2026/12/20 13:10:51 ⚠️ Session expired detected. Requesting Chrome Extension to proactively rotate cookies...
+2026/12/20 13:10:51 📢 Triggering memory sync to 2 connected Chrome Extension worker(s)...
+2026/12/20 13:10:56 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:10:56 InitSession attempt 2: status 200, body length 875177, snippet: <!doctype html><html lang="en-US" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewpo
+2026/12/20 13:10:56 🚀 [WorkerPool] Registered new Account Worker [ga000FQmih] (Tier: subscription) from cookies\account_ga000FQmih.json
+2026/12/20 13:10:56 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:10:56 InitSession attempt 1: status 200, body length 940485, snippet: <!doctype html><html lang="en-US" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewpo
+2026/12/20 13:10:56 ⚠️ Session expired detected. Requesting Chrome Extension to proactively rotate cookies...
+2026/12/20 13:10:56 📢 Triggering memory sync to 2 connected Chrome Extension worker(s)...
+2026/12/20 13:11:01 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 InitSession attempt 2: status 200, body length 940485, snippet: <!doctype html><html lang="en-US" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewpo
+2026/12/20 13:11:02 🚀 [WorkerPool] Registered new Account Worker [ga000Fgmef] (Tier: subscription) from cookies\account_ga000Fgmef.json
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 InitSession attempt 1: status 200, body length 878465, snippet: <!doctype html><html lang="en" dir="ltr"><head><base href="https://gemini.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><meta name="viewport" content="initial-scale=1,minimum-scale=1,width=device-width,interactive-widget=resizes-content,viewport-
+2026/12/20 13:11:02 Session Initialized (attempt 1). Token size: 42
+2026/12/20 13:11:02 💾 Persisted fresh session tokens to cookies\session_account_ga000FwkXs.json (valid for 18h, Tier: ultra)
+2026/12/20 13:11:02 🚀 [WorkerPool] Registered new Account Worker [ga000FwkXs] (Tier: ultra) from cookies\account_ga000FwkXs.json
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:02 🔕 [notify] Telegram not configured (TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID) - alerts disabled
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:02 🚀 Free Gemini API Server starting on port :8001 (HTTP/3 QUIC enabled)...
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:02 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:11:02 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:11:02 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:02 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:11:02 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:11:02 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:02 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:11:02 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:11:02 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:02 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:11:02 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:11:02 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:02 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:11:02 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:11:02 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:02 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:11:02 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:11:02 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:02 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:02 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:02 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:02 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:02 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:08 🤖 [ModelRegistry] Loaded 1 custom/discovered models from models.json
+2026/12/20 13:11:40 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:11:46 ⚡ Initialized Industry-Standard BPE Tokenizer Engine (cl100k_base / 99.5% accuracy)
+2026/12/20 13:11:46 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:11:48 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:11:48 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:11:48 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:11:48 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:48 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:48 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:48 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:48 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:48 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:48 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:48 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:48 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:11:48 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:11:48 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:11:48 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:48 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:11:48 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:11:53 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:11:53 ⚠️ [AskStream] Request failed: empty stream response received. Triggering automatic cookie sync and session refresh...
+2026/12/20 13:11:53 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:11:53 🔄 [AskStream] Session successfully auto-healed! Retrying request...
+2026/12/20 13:11:53 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:11:53 âŒ Streaming error: empty stream response received
+2026/12/20 13:11:54 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:11:59 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:12:09 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:12:12 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:14:29 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:14:29 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:14:29 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:14:29 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:14:29 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:14:29 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:14:29 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:14:29 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:14:29 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:14:29 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:14:29 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:14:29 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:14:29 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:14:29 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:14:29 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:14:29 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:14:29 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:15:00 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:15:06 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:15:12 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:15:18 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:15:44 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:15:48 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:15:52 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:15:55 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:15:58 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:16:01 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:16:06 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:16:08 🍪 Received 18 cookies for Account [ga000FwkXs]
+2026/12/20 13:16:08 💾 Stored account profile: cookies\account_ga000FwkXs.json
+2026/12/20 13:16:08 ♻️  Extension pushed new cookies. Reloading active sessions across all workers...
+2026/12/20 13:16:08 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:16:08 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:16:08 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:16:08 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:16:08 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:16:08 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:16:08 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:16:08 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:16:08 Loading cookies in JSON array format (18 cookies)
+2026/12/20 13:16:08 ♻️  Cookies reloaded in memory. Session marked for lazy re-initialization.
+2026/12/20 13:16:08 🌐 [GeminiClient] Running in Guest/Anonymous mode (no cookies required).
+2026/12/20 13:16:08 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:16:08 🌐 [WorkerPool] Registered Guest Worker [guest] (Tier: free) — Ready out-of-the-box without login!
+2026/12/20 13:16:08 ✨ [WorkerPool] Pool reloaded: 6 active account worker(s) available
+2026/12/20 13:16:10 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:16:12 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:16:13 ⚠️ [AskStream] Request failed: empty stream response received. Triggering automatic cookie sync and session refresh...
+2026/12/20 13:16:13 🌐 [GeminiClient] Initialized in Guest / Anonymous Mode (no login required for Free tier models).
+2026/12/20 13:16:13 🔄 [AskStream] Session successfully auto-healed! Retrying request...
+2026/12/20 13:16:13 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:16:13 âŒ Streaming error: empty stream response received
+2026/12/20 13:16:14 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:16:19 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json
+2026/12/20 13:16:26 📡 [HTTP2-Request] model=gemini-4-hydrogen-task jspb=[1,null,null,null,"56fdd199312815e2",null,null,0,[4],null,null,2]
+2026/12/20 13:16:32 📊 Auto-exported dual analytics: output\gemini_analytics.xlsx & output\gemini_analytics.json

@@ -330,6 +330,7 @@ func balancedJSONObjectAt(s string, start int) (string, bool) {
 
 var (
 	codeFenceWithQueryRegex = regexp.MustCompile(`(?m)^` + "```" + `([a-zA-Z0-9_-]+)\?[^\n]*$`)
+	artifactURLLineRegex    = regexp.MustCompile(`(?m)^[\t ]*https?://googleusercontent\.com/(?:lmdx_content|card_content)/\S+[\t ]*$`)
 	multiNewlineRegex       = regexp.MustCompile(`\n{3,}`)
 )
 
@@ -339,6 +340,9 @@ func sanitizeGeminiContent(text string) string {
 	cleaned = strings.ReplaceAll(cleaned, "\x00", "")
 	// Clean Google Python Sandbox internal query strings: ```python?code_reference&code_event_index=1 -> ```python
 	cleaned = codeFenceWithQueryRegex.ReplaceAllString(cleaned, "```$1")
+	// Gemini Web can place opaque UI/card handles in the answer text slot.
+	// Remove only lines made entirely from a known artifact URL.
+	cleaned = artifactURLLineRegex.ReplaceAllString(cleaned, "")
 	// Normalize excessive newlines
 	cleaned = multiNewlineRegex.ReplaceAllString(cleaned, "\n\n")
 	cleaned = strings.TrimSpace(cleaned)

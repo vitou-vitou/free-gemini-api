@@ -18,6 +18,91 @@ import (
 	"github.com/google/uuid"
 )
 
+type toolPolicy struct {
+	Inject       bool
+	Required     bool
+	FunctionName string
+}
+
+func resolveToolPolicy(tools []map[string]any, choice any) toolPolicy {
+	policy := toolPolicy{Inject: len(tools) > 0}
+	if !policy.Inject {
+		return policy
+	}
+	if value, ok := choice.(string); ok {
+		switch strings.ToLower(value) {
+		case "none":
+			policy.Inject = false
+		case "required":
+			policy.Required = true
+		}
+		return policy
+	}
+	obj, ok := choice.(map[string]any)
+	if !ok {
+		return policy
+	}
+	function, ok := obj["function"].(map[string]any)
+	if !ok {
+		return policy
+	}
+	name, _ := function["name"].(string)
+	if name != "" {
+		policy.Required = true
+		policy.FunctionName = name
+	}
+	return policy
+}
+
+func modelForToolPolicy(model string, policy toolPolicy) string {
+	if !policy.Inject {
+		return model
+	}
+	lower := strings.ToLower(model)
+	if strings.HasSuffix(lower, "-task") {
+		return model
+	}
+	if strings.Contains(lower, "neon") {
+		return "gemini-4-neon-task"
+	}
+	if strings.Contains(lower, "hydrogen") {
+		return "gemini-4-hydrogen-task"
+	}
+	return model
+}
+
+func requiredToolRetryInstruction(policy toolPolicy) string {
+	if !policy.Required {
+		return ""
+	}
+	if policy.FunctionName != "" {
+		return fmt.Sprintf("\n[REQUIRED TOOL RETRY]\nYour previous answer did not call the required tool. Reply ONLY with one <tool_call> block invoking %q. Do not answer with prose.\n", policy.FunctionName)
+	}
+	return "\n[REQUIRED TOOL RETRY]\nYour previous answer did not call a tool. Reply ONLY with one or more valid <tool_call> blocks using an available tool. Do not answer with prose.\n"
+}
+
+func isToolCapabilityRefusal(text string) bool {
+	lower := strings.ToLower(text)
+	capability := strings.Contains(lower, "filesystem") || strings.Contains(lower, "shell access") || strings.Contains(lower, "cannot count files")
+	denial := strings.Contains(lower, "no local") || strings.Contains(lower, "cannot") || strings.Contains(lower, "can't")
+	return capability && denial
+}
+
+func toolOutputSatisfiesPolicy(output *gemini.ArrangedOutput, policy toolPolicy) bool {
+	if !output.IsToolCall {
+		return false
+	}
+	if policy.FunctionName == "" {
+		return true
+	}
+	for _, call := range output.ToolCalls {
+		if call.Function.Name == policy.FunctionName {
+			return true
+		}
+	}
+	return false
+}
+
 // EstimateTokens calculates an accurate token count using word and character heuristics
 func EstimateTokens(text string) int {
 	clean := strings.TrimSpace(text)
@@ -427,12 +512,6 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 		}
 	}
 
-	// Vision: images live in content parts that FlattenContent drops, so pull
-	// them out here and take a separate path that uploads them to Gemini.
-	if images := ExtractImages(req.Messages); len(images) > 0 {
-		return handleOpenAIChatWithImages(c, req, images, model, requiredTier, sessionID, sessionKey, prompt)
-	}
-
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 
@@ -442,8 +521,10 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 	// bookkeeping would break prefix matching. msgFlat holds only the message
 	// rows — the stable comparison base — and the cue + schema block are
 	// appended to whatever is actually sent.
+	policy := resolveToolPolicy(req.Tools, req.ToolChoice)
+	model = modelForToolPolicy(model, policy)
 	var tiBlock string
-	if len(req.Tools) > 0 {
+	if policy.Inject {
 		tiBlock = gemini.FormatToolsInstruction(req.Tools)
 	}
 	turnCue := ""
@@ -478,7 +559,7 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 				// the client until arranged), so a blocked/empty generation can
 				// be retried invisibly on a fresh upstream conversation.
 				maxAttempts := 1
-				if len(req.Tools) > 0 {
+				if policy.Inject {
 					maxAttempts = 2
 				}
 				forceFull := false
@@ -491,6 +572,9 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 						// genuinely fresh conversation.
 						wWorker.Client.ResetConversationStateSession(sessionKey, model)
 						sendPrompt = msgFlat + turnCue + tiBlock
+						if policy.Required {
+							sendPrompt += requiredToolRetryInstruction(policy)
+						}
 					} else {
 						// Continuation strategy: continue the session's live upstream
 						// conversation with just the new transcript delta, or reset and
@@ -520,7 +604,7 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 					accumulatedOutput.Reset()
 					sr, err := wWorker.Client.AskStreamModelSession(sendPrompt, model, func(chunk string) {
 						accumulatedOutput.WriteString(chunk)
-						if len(req.Tools) > 0 {
+						if policy.Inject {
 							// Buffer chunks when tools are requested to evaluate tool call
 							return
 						}
@@ -553,8 +637,10 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 					if streamResp != nil && len(streamResp.Text) > len(finalAttemptText) {
 						finalAttemptText = streamResp.Text
 					}
-					if attempt+1 < maxAttempts && isUnusableModelOutput(finalAttemptText) {
-						log.Printf("⚠️ Unusable model output (%d chars), retrying on a fresh upstream conversation", len(finalAttemptText))
+					missingRequiredTool := policy.Required && !toolOutputSatisfiesPolicy(gemini.ArrangeGeminiOutput(finalAttemptText), policy)
+					capabilityRefusal := policy.Inject && isToolCapabilityRefusal(finalAttemptText)
+					if attempt+1 < maxAttempts && (isUnusableModelOutput(finalAttemptText) || missingRequiredTool || capabilityRefusal) {
+						log.Printf("⚠️ Unusable or missing required tool output (%d chars), retrying on a fresh upstream conversation", len(finalAttemptText))
 						invalidateSessionTurn(sessionKey)
 						forceFull = true
 						continue
@@ -590,7 +676,7 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 			// If tools were provided, arrange and emit the structured result
 			finishReason := "stop"
 			var finalContentForLog string
-			if len(req.Tools) > 0 {
+			if policy.Inject {
 				rawOutput := accumulatedOutput.String()
 				if streamResp != nil && streamResp.Text != "" && len(rawOutput) < len(streamResp.Text) {
 					rawOutput = streamResp.Text
@@ -707,6 +793,9 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 				// Poisoned conversation: replay everything fresh.
 				w.Client.ResetConversationStateSession(sessionKey, model)
 				sendPrompt = msgFlat + turnCue + tiBlock
+				if policy.Required {
+					sendPrompt += requiredToolRetryInstruction(policy)
+				}
 			} else {
 				curConv := w.Client.CurrentConversationIDFor(sessionKey, model)
 				prompt, needReset := planSessionTurn(sessionKey, curConv, msgFlat)
@@ -731,8 +820,10 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 			if err != nil {
 				return nil, err
 			}
-			if attempt+1 < 2 && isUnusableModelOutput(r.Text) {
-				log.Printf("⚠️ Unusable model output (%d chars), retrying on a fresh upstream conversation", len(r.Text))
+			missingRequiredTool := policy.Required && !toolOutputSatisfiesPolicy(gemini.ArrangeGeminiOutput(r.Text), policy)
+			capabilityRefusal := policy.Inject && isToolCapabilityRefusal(r.Text)
+			if attempt+1 < 2 && (isUnusableModelOutput(r.Text) || missingRequiredTool || capabilityRefusal) {
+				log.Printf("⚠️ Unusable or missing required tool output (%d chars), retrying on a fresh upstream conversation", len(r.Text))
 				invalidateSessionTurn(sessionKey)
 				forceFull = true
 				continue
@@ -846,106 +937,3 @@ func HandleOpenAIChatCompletions(c fiber.Ctx) error {
 
 	return c.JSON(openAIResp)
 }
-
-// handleOpenAIChatWithImages serves /v1/chat/completions requests that carry
-// image content parts. Images ride the same upload path as POST /chat
-// (AskWithImagesModel), the only route where the Gemini web client can attach
-// media.
-//
-// ponytail: image turns always start a fresh upstream conversation - no
-// session continuation, no tool calling. Add delta continuation only if
-// multi-turn vision with history is actually needed.
-func handleOpenAIChatWithImages(c fiber.Ctx, req OpenAIChatCompletionRequest,
-	images []gemini.ImageInput, model, requiredTier, sessionID, sessionKey, prompt string) error {
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
-	defer cancel()
-
-	pool := GetWorkerPool()
-	var usedWorker *AccountWorker
-	resp, err := pool.ExecuteQueuedWithTier(ctx, sessionID, requiredTier, func(w *AccountWorker) (*gemini.GeminiResponse, error) {
-		usedWorker = w
-		return w.Client.AskWithImagesModel(prompt, images, model)
-	})
-	if err != nil {
-		if ctx.Err() == context.DeadlineExceeded {
-			return c.Status(504).JSON(fiber.Map{"error": "Request timed out in worker queue."})
-		}
-		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
-	}
-
-	arranged := gemini.ArrangeGeminiOutput(resp.Text)
-	pTokens := CountTokens(prompt)
-	cTokens := CountTokens(arranged.CleanText)
-
-	if req.Stream {
-		c.Set("Content-Type", "text/event-stream")
-		c.Set("Cache-Control", "no-cache")
-		c.Set("Connection", "keep-alive")
-		c.Set("X-Accel-Buffering", "no")
-		return c.SendStreamWriter(func(w *bufio.Writer) {
-			chunkID := "chatcmpl-" + uuid.NewString()[:12]
-			createdTime := time.Now().Unix()
-			chunk, _ := json.Marshal(OpenAIChatCompletionChunk{
-				ID: chunkID, Object: "chat.completion.chunk", Created: createdTime, Model: model,
-				Choices: []OpenAIStreamChoice{{Index: 0, Delta: OpenAIDelta{
-					Role: "assistant", Content: arranged.CleanText, ReasoningContent: arranged.ReasoningContent}}},
-			})
-			fmt.Fprintf(w, "data: %s\n\n", chunk)
-			final, _ := json.Marshal(OpenAIChatCompletionChunk{
-				ID: chunkID, Object: "chat.completion.chunk", Created: createdTime, Model: model,
-				Choices: []OpenAIStreamChoice{{Index: 0, FinishReason: arranged.FinishReason}},
-			})
-			fmt.Fprintf(w, "data: %s\n\ndata: [DONE]\n\n", final)
-			w.Flush()
-		})
-	}
-
-	var message OpenAIChatMessage
-	if arranged.IsToolCall {
-		var toolCalls []OpenAIToolCall
-		for _, tc := range arranged.ToolCalls {
-			toolCalls = append(toolCalls, OpenAIToolCall{
-				ID: tc.ID, Type: tc.Type,
-				Function: OpenAIToolCallFunction{Name: tc.Function.Name, Arguments: tc.Function.Arguments},
-			})
-		}
-		message = OpenAIChatMessage{Role: "assistant", ToolCalls: toolCalls}
-	} else {
-		message = OpenAIChatMessage{Role: "assistant", Content: contentRawString(arranged.CleanText)}
-	}
-	if arranged.ReasoningContent != "" {
-		rc := arranged.ReasoningContent
-		message.ReasoningContent = &rc
-	}
-
-	userIP := c.IP()
-	go func() {
-		tier := "free"
-		accID := ""
-		if usedWorker != nil {
-			tier = usedWorker.Tier
-			accID = usedWorker.ID
-		}
-		db.LogMessageWithTier(resp.ConversationID, sessionID, "user", prompt, model, pTokens, tier, accID)
-		if arranged.CleanText != "" {
-			db.LogMessageWithTier(resp.ConversationID, sessionID, "assistant", arranged.CleanText, model, cTokens, tier, accID)
-		}
-		db.LogRequest("/v1/chat/completions", "POST", userIP, 200, resp.Elapsed*1000)
-		AutoExportAnalytics()
-	}()
-
-	return c.JSON(OpenAIChatCompletionResponse{
-		ID:      "chatcmpl-" + uuid.NewString()[:12],
-		Object:  "chat.completion",
-		Created: time.Now().Unix(),
-		Model:   model,
-		Choices: []OpenAIChoice{{Index: 0, Message: message, FinishReason: arranged.FinishReason}},
-		Usage: &OpenAIUsage{
-			PromptTokens:     pTokens,
-			CompletionTokens: cTokens,
-			TotalTokens:      pTokens + cTokens,
-		},
-	})
-}
-
